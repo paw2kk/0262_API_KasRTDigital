@@ -15,7 +15,8 @@ module.exports = {
     password: process.env.DB_PASSWORD,
   },
   jwtSecret: process.env.JWT_SECRET,
-  jwtExpiresIn: process.env.JWT_EXPIRES_IN || '1d',
+  jwtExpiresIn: process.env.JWT_EXPIRES_IN || '15m',
+  refreshTokenDays: Number(process.env.REFRESH_TOKEN_DAYS) || 7,
   uploadDir: path.resolve(__dirname, '..', 'uploads'),
   maxUploadBytes: 2 * 1024 * 1024,
 };

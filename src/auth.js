@@ -51,4 +51,20 @@ const requireRole = (role) => (req, res, next) => {
   next();
 };
 
-module.exports = { signToken, authenticate, passwordSudahDiganti, requireRole };
+const hashRefresh = (token) => crypto.createHash('sha256').update(token).digest('hex');
+
+// Token acak; yang disimpan di database hanya hash-nya
+async function createRefreshToken(userId, client = db) {
+  const token = crypto.randomBytes(32).toString('base64url');
+  await client.query(
+    `INSERT INTO refresh_tokens (user_id, token_hash, expires_at)
+     VALUES ($1, $2, now() + make_interval(days => $3))`,
+    [userId, hashRefresh(token), config.refreshTokenDays],
+  );
+  return token;
+}
+
+module.exports = {
+  signToken, createRefreshToken, hashRefresh,
+  authenticate, passwordSudahDiganti, requireRole,
+};
